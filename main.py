@@ -52,47 +52,76 @@ def run_market_analyst():
     except Exception as e:
         return {"error": str(e)}
 
-def run_strategy_agent(symbol):
+def run_strategy_agent():
     """Run Strategy Agent individually"""
-    # Check if Market Analyst has run
-    if 'market_analysis' not in st.session_state or not st.session_state.market_analysis:
-        return {"error": "❌ Please run Market Analyst first - Strategy Agent needs market data"}
-    
     try:
+        pydantic_system = get_pydantic_agents()
+        symbol = st.session_state.symbol
         print(f"🎯 Running Strategy Agent for {symbol}...")
         
-        # Use market results from session state
-        market_results = st.session_state.market_analysis["raw_results"]
-        strategy_analysis = market_results.get("strategy_analysis", {}).get("analysis", "No strategy analysis available")
+        strategy_results = pydantic_system.run_strategy_analysis(symbol, st.session_state.data)
+        if "error" in strategy_results:
+            return {"error": strategy_results["error"]}
+        
+        strategy_analysis = strategy_results.get("strategy_analysis", {}).get("analysis", "No strategy analysis available")
         
         strategy_text = extract_readable_text(strategy_analysis, "rationale", "rationale")
         
         return {
             "analysis": strategy_text,
-            "confidence": 0.75,
+            "confidence": strategy_results.get("strategy_analysis", {}).get("confidence", 0.75),
+            "raw_results": strategy_results,
             "timestamp": pd.Timestamp.now()
         }
     except Exception as e:
         return {"error": str(e)}
 
-def run_risk_manager(symbol):
+def run_risk_manager():
     """Run Risk Manager Agent individually"""
-    # Check if Market Analyst has run
-    if 'market_analysis' not in st.session_state or not st.session_state.market_analysis:
-        return {"error": "❌ Please run Market Analyst first - Risk Manager needs market data"}
-    
     try:
+        pydantic_system = get_pydantic_agents()
+        symbol = st.session_state.symbol
         print(f"⚠️ Running Risk Manager for {symbol}...")
         
-        # Use market results from session state
-        market_results = st.session_state.market_analysis["raw_results"]
-        risk_analysis = market_results.get("risk_analysis", {}).get("analysis", "No risk analysis available")
+        risk_results = pydantic_system.run_risk_analysis(symbol, st.session_state.data)
+        if "error" in risk_results:
+            return {"error": risk_results["error"]}
+        
+        risk_analysis = risk_results.get("risk_analysis", {}).get("analysis", "No risk analysis available")
         
         risk_text = extract_readable_text(risk_analysis, "rationale", "rationale")
         
         return {
             "analysis": risk_text,
-            "confidence": 0.85,
+            "confidence": risk_results.get("risk_analysis", {}).get("confidence", 0.85),
+            "raw_results": risk_results,
+            "timestamp": pd.Timestamp.now()
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
+def run_signal_validator():
+    """Run Signal Validation Agent individually"""
+    try:
+        pydantic_system = get_pydantic_agents()
+        symbol = st.session_state.symbol
+        print(f"✅ Running Signal Validation Agent for {symbol}...")
+        
+        signal_results = pydantic_system.run_signal_validation(symbol, st.session_state.data)
+        if "error" in signal_results:
+            return {"error": signal_results["error"]}
+        
+        signal_decision = signal_results.get("signal_validation", {}).get("analysis", "No signal validation available")
+        signal_text = extract_readable_text(signal_decision, "rationale", "rationale")
+        decision = signal_decision.decision.value if hasattr(signal_decision, "decision") and hasattr(signal_decision.decision, "value") else "HOLD"
+        risk_level = signal_decision.risk_level.value if hasattr(signal_decision, "risk_level") and hasattr(signal_decision.risk_level, "value") else "MEDIUM"
+        
+        return {
+            "analysis": signal_text,
+            "decision": decision,
+            "risk_level": risk_level,
+            "confidence": signal_results.get("signal_validation", {}).get("confidence", 0.80),
+            "raw_results": signal_results,
             "timestamp": pd.Timestamp.now()
         }
     except Exception as e:
@@ -106,6 +135,8 @@ def run_regulatory_agent(symbol):
         missing_agents.append("Market Analyst")
     if 'strategy_analysis' not in st.session_state or not st.session_state.strategy_analysis:
         missing_agents.append("Strategy Agent")
+    if 'signal_validation' not in st.session_state or not st.session_state.signal_validation:
+        missing_agents.append("Signal Validator")
     
     if missing_agents:
         return {"error": f"❌ Please run {', '.join(missing_agents)} first - Regulatory Agent needs their analysis"}
@@ -114,9 +145,12 @@ def run_regulatory_agent(symbol):
         pydantic_system = get_pydantic_agents()
         print(f"🏛️ Running Regulatory Agent for {symbol}...")
         
-        # Use market results from session state
-        market_results = st.session_state.market_analysis["raw_results"]
-        regulatory_results = pydantic_system.run_regulatory_compliance(symbol, market_results)
+        trading_signals = {
+            "market_analysis": st.session_state.market_analysis.get("raw_results", {}),
+            "strategy_analysis": st.session_state.strategy_analysis.get("raw_results", {}),
+            "signal_validation": st.session_state.signal_validation.get("raw_results", {}),
+        }
+        regulatory_results = pydantic_system.run_regulatory_compliance(symbol, trading_signals)
         
         compliance_data = regulatory_results.get("analysis", "No regulatory analysis")
         if hasattr(compliance_data, 'explanation'):
@@ -133,6 +167,7 @@ def run_regulatory_agent(symbol):
             "compliance_status": status,
             "recommendation": recommendation,
             "confidence": 0.9,
+            "raw_results": regulatory_results,
             "timestamp": pd.Timestamp.now()
         }
         
@@ -160,6 +195,8 @@ def run_supervisor_agent(symbol):
         missing_agents.append("Strategy Agent")
     if 'risk_analysis' not in st.session_state or not st.session_state.risk_analysis:
         missing_agents.append("Risk Manager")
+    if 'signal_validation' not in st.session_state or not st.session_state.signal_validation:
+        missing_agents.append("Signal Validator")
     if 'regulatory_analysis' not in st.session_state or not st.session_state.regulatory_analysis:
         missing_agents.append("Regulatory Agent")
     
@@ -170,9 +207,14 @@ def run_supervisor_agent(symbol):
         pydantic_system = get_pydantic_agents()
         print(f"🎯 Running Supervisor Agent for {symbol}...")
         
-        # Use market results from session state
-        market_results = st.session_state.market_analysis["raw_results"]
-        supervisor_results = pydantic_system.run_supervisor_decision(symbol, market_results)
+        all_analysis = {
+            "market_analysis": st.session_state.market_analysis.get("raw_results", {}).get("market_analysis", {}),
+            "strategy_analysis": st.session_state.strategy_analysis.get("raw_results", {}).get("strategy_analysis", {}),
+            "risk_analysis": st.session_state.risk_analysis.get("raw_results", {}).get("risk_analysis", {}),
+            "signal_validation": st.session_state.signal_validation.get("raw_results", {}).get("signal_validation", {}),
+            "regulatory_analysis": st.session_state.regulatory_analysis.get("raw_results", {}),
+        }
+        supervisor_results = pydantic_system.run_supervisor_decision(symbol, all_analysis)
         
         supervisor_data = supervisor_results.get("decision", "No supervisor decision available")
         if hasattr(supervisor_data, 'rationale'):
@@ -224,6 +266,10 @@ def save_trade_to_database(symbol):
             storage.save_trading_decision(symbol, "Risk Analysis Completed", 
                                         st.session_state.risk_analysis['confidence'], 'risk_manager')
         
+        if 'signal_validation' in st.session_state and st.session_state.signal_validation:
+            storage.save_trading_decision(symbol, st.session_state.signal_validation['decision'], 
+                                        st.session_state.signal_validation['confidence'], 'signal_validator')
+        
         if 'regulatory_analysis' in st.session_state and st.session_state.regulatory_analysis:
             storage.save_trading_decision(symbol, st.session_state.regulatory_analysis['recommendation'], 
                                         st.session_state.regulatory_analysis['confidence'], 'regulatory_agent')
@@ -259,6 +305,15 @@ if 'data' not in st.session_state:
     st.session_state.data = None
 if 'chart_ready' not in st.session_state:
     st.session_state.chart_ready = False
+for key in [
+    'market_analysis',
+    'strategy_analysis',
+    'risk_analysis',
+    'signal_validation',
+    'supervisor_analysis',
+]:
+    if key not in st.session_state:
+        st.session_state[key] = None
 
 # Main dashboard - single focused view
 st.title("🤖 AI Agent Interaction Teaching Dashboard")
@@ -270,6 +325,7 @@ This dashboard demonstrates how **PydanticAI** (the type-safe Python agent frame
 - **Strategy Agent**: Develops trading strategies using technical indicators and generates buy/sell signals
 - **Regulatory Agent**: Ensures SEC Regulation M compliance and maintains detailed audit trails
 - **Risk Manager Agent**: Assesses portfolio risk, volatility patterns, and position sizing
+- **Signal Validator Agent**: Validates BUY/SELL/HOLD decisions with enum-typed outputs
 - **Supervisor Agent**: Makes final decisions by analyzing all agent inputs and managing portfolio exposure
 
 """)
@@ -300,7 +356,12 @@ if new_symbol != st.session_state.symbol:
     st.session_state.signals = None
     st.session_state.trend_analysis = None
     st.session_state.sentiment_analysis = None
+    st.session_state.market_analysis = None
+    st.session_state.strategy_analysis = None
+    st.session_state.risk_analysis = None
+    st.session_state.signal_validation = None
     st.session_state.regulatory_analysis = None
+    st.session_state.supervisor_analysis = None
     st.session_state.decision = None
 
 load_data_button = st.sidebar.button("Load Stock Data")
@@ -310,6 +371,7 @@ st.sidebar.write("**🤖 Run Individual AI Agents:**")
 market_button = st.sidebar.button("📈 Market Analyst", use_container_width=True, key="market_btn")
 strategy_button = st.sidebar.button("🎯 Strategy Agent", use_container_width=True, key="strategy_btn") 
 risk_button = st.sidebar.button("⚠️ Risk Manager", use_container_width=True, key="risk_btn")
+signal_validation_button = st.sidebar.button("✅ Signal Validator", use_container_width=True, key="signal_validation_btn")
 regulatory_button = st.sidebar.button("🏛️ Regulatory Agent", use_container_width=True, key="regulatory_btn")
 supervisor_button = st.sidebar.button("🎯 Supervisor Agent", use_container_width=True, key="supervisor_btn")
 
@@ -395,9 +457,7 @@ if 'data' in st.session_state and st.session_state.data is not None and not st.s
     # Strategy Agent Button
     if strategy_button:
         with st.spinner("🎯 Running Strategy Agent..."):
-            #TODO:  how can you call the strategy agent without passing in the symbol?
-            #Please refer to the run_market_analysis call.  Remember you are using preserving state through streamlit.
-            result = run_strategy_agent(symbol)
+            result = run_strategy_agent()
             if "error" in result:
                 st.error(result["error"])
             else:
@@ -408,9 +468,7 @@ if 'data' in st.session_state and st.session_state.data is not None and not st.s
     # Risk Manager Button
     if risk_button:
         with st.spinner("⚠️ Running Risk Manager..."):
-            #TODO:  How can you run the risk_mananger without passing in the symbol?
-            #Please refer to the run_market_analysis call.  Remember you are using preserving state through streamlit.
-            result = run_risk_manager(symbol)
+            result = run_risk_manager()
             if "error" in result:
                 st.error(result["error"])
             else:
@@ -418,11 +476,21 @@ if 'data' in st.session_state and st.session_state.data is not None and not st.s
                 st.success("✅ Risk Manager completed!")
                 st.rerun()
     
+    # Signal Validator Button
+    if signal_validation_button:
+        with st.spinner("✅ Running Signal Validator..."):
+            result = run_signal_validator()
+            if "error" in result:
+                st.error(result["error"])
+            else:
+                st.session_state.signal_validation = result
+                st.success("✅ Signal Validator completed!")
+                st.rerun()
+    
     # Regulatory Agent Button
     if regulatory_button:
         with st.spinner("🏛️ Running Regulatory Agent..."):
-            #TODO: Call the regulatory agent.
-            #result = 
+            result = run_regulatory_agent(symbol)
             if "error" in result:
                 st.error(result["error"])
             else:
@@ -459,13 +527,15 @@ with col2:
     
     # Show execution progress
     agents_run = 0
-    total_agents = 5
+    total_agents = 6
     
     if 'market_analysis' in st.session_state and st.session_state.market_analysis:
         agents_run += 1
     if 'strategy_analysis' in st.session_state and st.session_state.strategy_analysis:
         agents_run += 1
     if 'risk_analysis' in st.session_state and st.session_state.risk_analysis:
+        agents_run += 1
+    if 'signal_validation' in st.session_state and st.session_state.signal_validation:
         agents_run += 1
     if 'regulatory_analysis' in st.session_state and st.session_state.regulatory_analysis:
         agents_run += 1
@@ -499,7 +569,7 @@ with col2:
             st.write(f"**Confidence:** {result['confidence']:.1%}")
             st.write(f"**Completed:** {result['timestamp'].strftime('%H:%M:%S')}")
     else:
-        st.info("🎯 Strategy Agent: Not run yet (requires Market Analyst first)")
+        st.info("🎯 Strategy Agent: Not run yet - Click button in sidebar")
     
     # Risk Manager Results
     if 'risk_analysis' in st.session_state and st.session_state.risk_analysis:
@@ -509,7 +579,19 @@ with col2:
             st.write(f"**Confidence:** {result['confidence']:.1%}")
             st.write(f"**Completed:** {result['timestamp'].strftime('%H:%M:%S')}")
     else:
-        st.info("⚠️ Risk Manager: Not run yet (requires Market Analyst first)")
+        st.info("⚠️ Risk Manager: Not run yet - Click button in sidebar")
+    
+    # Signal Validator Results
+    if 'signal_validation' in st.session_state and st.session_state.signal_validation:
+        with st.expander("✅ Signal Validator Results", expanded=False):
+            result = st.session_state.signal_validation
+            st.write(result['analysis'])
+            st.write(f"**Validated Signal:** {result['decision']}")
+            st.write(f"**Risk Level:** {result['risk_level']}")
+            st.write(f"**Confidence:** {result['confidence']:.1%}")
+            st.write(f"**Completed:** {result['timestamp'].strftime('%H:%M:%S')}")
+    else:
+        st.info("✅ Signal Validator: Not run yet - Click button in sidebar")
     
     # Regulatory Agent Results
     if 'regulatory_analysis' in st.session_state and st.session_state.regulatory_analysis:

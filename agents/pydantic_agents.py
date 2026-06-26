@@ -45,21 +45,19 @@ class PydanticTradingAgentSystem:
         try:
             if use_openai and Config.OPENAI_API_KEY and Config.OPENAI_API_KEY != "your_openai_api_key_here":
                 self.model_name = "openai:gpt-4o"
-                # Set the API key in environment for PydanticAI
+                # Set OpenAI settings in environment for PydanticAI.
                 os.environ["OPENAI_API_KEY"] = Config.OPENAI_API_KEY
+                os.environ["OPENAI_BASE_URL"] = Config.OPENAI_BASE_URL
             else:
                 # Check if we have Anthropic key from config
                 if Config.ANTHROPIC_API_KEY and Config.ANTHROPIC_API_KEY != "your_anthropic_api_key_here":
                     self.model_name = "anthropic:claude-sonnet-4-20250514"
                     os.environ["ANTHROPIC_API_KEY"] = Config.ANTHROPIC_API_KEY
                 else:
-                    # Fallback to OpenAI with error handling
-                    self.model_name = "openai:gpt-4o"
-                    if Config.OPENAI_API_KEY and Config.OPENAI_API_KEY != "your_openai_api_key_here":
-                        os.environ["OPENAI_API_KEY"] = Config.OPENAI_API_KEY
+                    raise ValueError("Add your OpenAI key to OPENAI_API_KEY in the local .env file before running agents.")
         except Exception as e:
             print(f"Model initialization issue: {e}")
-            self.model_name = "openai:gpt-4o"
+            raise
         
         # Create specialized trading agents
         self.agents = self._create_agents()
@@ -95,8 +93,7 @@ class PydanticTradingAgentSystem:
         @market_agent.tool  
         def get_fibonacci_analysis(ctx: RunContext[Dependencies], lookback_days: int = 20) -> str:
             """Calculate Fibonacci retracement levels and trading signals"""
-            #TODO:  what classe will i call to determine the fibonacci levels?
-            #fib_data = 
+            fib_data = calculate_fibonacci_levels(ctx.deps.symbol, lookback_days)
             return f"Fibonacci analysis: {fib_data.model_dump_json()}"
         
         @market_agent.tool
@@ -127,9 +124,7 @@ class PydanticTradingAgentSystem:
         @strategy_agent.tool
         def get_market_data(ctx: RunContext[Dependencies], period: str = "1mo") -> str:
             """Get comprehensive stock data with technical indicators"""
-            #TODO:  we have to assume stock data was not called so that we can use this agent outside of this program.
-            #Where can I call to get the stock data?
-            # stock_data = 
+            stock_data = get_stock_data(ctx.deps.symbol, period, data=ctx.deps.data)
             return f"Stock data retrieved: {stock_data.model_dump_json()}"
         
         @strategy_agent.tool
@@ -232,6 +227,51 @@ class PydanticTradingAgentSystem:
             """Save risk assessment audit entry"""
             return save_audit_entry(ctx.deps.symbol, "RISK", action, confidence, rationale, risk_level=risk_level)
         
+        # Signal Validation Agent
+        signal_validation_agent = Agent(
+            model=self.model_name,
+            deps_type=Dependencies,
+            output_type=TradingDecision
+        )
+        
+        @signal_validation_agent.system_prompt
+        def signal_validation_system_prompt(ctx: RunContext[Dependencies]) -> str:
+            return f"""You are a Signal Validation Agent for {ctx.deps.symbol}.
+            
+            Your role:
+            - Validate whether technical signals support BUY, SELL, or HOLD
+            - Compare stock data, Fibonacci levels, and sentiment before deciding
+            - Return only enum-compatible values for decision and risk_level
+            
+            Required enum literals:
+            - decision must be exactly one of: BUY, SELL, HOLD
+            - risk_level must be exactly one of: LOW, MEDIUM, HIGH
+            
+            Do not return free-text labels for decision or risk_level."""
+        
+        @signal_validation_agent.tool
+        def get_market_data(ctx: RunContext[Dependencies], period: str = "1mo") -> str:
+            """Get market data for signal validation"""
+            stock_data = get_stock_data(ctx.deps.symbol, period, data=ctx.deps.data)
+            return f"Stock data retrieved: {stock_data.model_dump_json()}"
+        
+        @signal_validation_agent.tool
+        def get_fibonacci_analysis(ctx: RunContext[Dependencies], lookback_days: int = 20) -> str:
+            """Calculate Fibonacci retracement levels for signal validation"""
+            fib_data = calculate_fibonacci_levels(ctx.deps.symbol, lookback_days)
+            return f"Fibonacci analysis: {fib_data.model_dump_json()}"
+        
+        @signal_validation_agent.tool
+        def get_sentiment_analysis(ctx: RunContext[Dependencies], timeframe: str = "7d") -> str:
+            """Analyze sentiment for signal validation"""
+            sentiment_data = analyze_market_sentiment(ctx.deps.symbol, timeframe)
+            return f"Sentiment analysis: {sentiment_data.model_dump_json()}"
+        
+        @signal_validation_agent.tool
+        def save_signal_validation_audit(ctx: RunContext[Dependencies], action: str, confidence: float, rationale: str, risk_level: str) -> str:
+            """Save signal validation audit entry"""
+            return save_audit_entry(ctx.deps.symbol, "SIGNAL_VALIDATION", action, confidence, rationale, risk_level=risk_level)
+        
         # Supervisor Agent
         supervisor_agent = Agent(
             model=self.model_name,
@@ -281,6 +321,7 @@ class PydanticTradingAgentSystem:
             "strategy_agent": strategy_agent,
             "regulatory_agent": regulatory_agent,
             "risk_manager": risk_agent,
+            "signal_validator": signal_validation_agent,
             "supervisor": supervisor_agent
         }
     
@@ -358,7 +399,7 @@ class PydanticTradingAgentSystem:
             return {"error": str(e)}
     
     def run_strategy_analysis(self, symbol: str, data : pd.DataFrame) -> Dict[str, Any]:
-        """Run comprehensive market analysis using PydanticAI agents"""
+        """Run strategy analysis using PydanticAI agents"""
         try:
             deps = Dependencies(symbol=symbol, data=data)
             results = {}
@@ -387,7 +428,69 @@ class PydanticTradingAgentSystem:
             return results
             
         except Exception as e:
-            print(f"Error in market analysis: {str(e)}")
+            print(f"Error in strategy analysis: {str(e)}")
+            return {"error": str(e)}
+    
+    def run_risk_analysis(self, symbol: str, data : pd.DataFrame) -> Dict[str, Any]:
+        """Run risk analysis using PydanticAI agents"""
+        try:
+            deps = Dependencies(symbol=symbol, data=data)
+            
+            risk_prompt = f"""
+            Assess the risk profile for trading {symbol}:
+            1. Get market data and sentiment analysis using available tools
+            2. Analyze recent volatility and price patterns
+            3. Review historical decision patterns using analyze_patterns tool
+            4. Evaluate market sentiment and potential risks
+            5. Recommend position sizing and risk management measures
+            6. Save risk assessment using save_risk_audit tool
+            
+            Return a structured TradingDecision focused on risk management.
+            """
+            
+            risk_result = self.agents["risk_manager"].run_sync(risk_prompt, deps=deps)
+            return {
+                "risk_analysis": {
+                    "agent": "risk_manager",
+                    "analysis": risk_result.output,
+                    "confidence": risk_result.output.confidence if hasattr(risk_result.output, 'confidence') else 0.85
+                }
+            }
+            
+        except Exception as e:
+            print(f"Error in risk analysis: {str(e)}")
+            return {"error": str(e)}
+    
+    def run_signal_validation(self, symbol: str, data : pd.DataFrame) -> Dict[str, Any]:
+        """Run enum-typed signal validation using PydanticAI agents"""
+        try:
+            deps = Dependencies(symbol=symbol, data=data)
+            
+            signal_prompt = f"""
+            Validate the trading signal for {symbol}:
+            1. Get current stock data using get_market_data tool
+            2. Calculate Fibonacci levels using get_fibonacci_analysis tool
+            3. Analyze sentiment using get_sentiment_analysis tool
+            4. Decide whether the validated signal is BUY, SELL, or HOLD
+            5. Choose risk_level as LOW, MEDIUM, or HIGH
+            6. Save your validated signal using save_signal_validation_audit tool
+            
+            Return a structured TradingDecision.
+            The decision field must be one of BUY, SELL, HOLD.
+            The risk_level field must be one of LOW, MEDIUM, HIGH.
+            """
+            
+            signal_result = self.agents["signal_validator"].run_sync(signal_prompt, deps=deps)
+            return {
+                "signal_validation": {
+                    "agent": "signal_validator",
+                    "analysis": signal_result.output,
+                    "confidence": signal_result.output.confidence if hasattr(signal_result.output, 'confidence') else 0.80
+                }
+            }
+            
+        except Exception as e:
+            print(f"Error in signal validation: {str(e)}")
             return {"error": str(e)}
         
     def run_regulatory_compliance(self, symbol: str, trading_signals: Dict) -> Dict[str, Any]:
