@@ -1,1 +1,91 @@
 id,symbol,decision,confidence,agent_name,created_at
+1,AAPL,HOLD,0.5,strategy_agent,2026-06-26T17:00:22.763932
+2,AAPL,HOLD,0.6,strategy_agent,2026-06-26T17:00:44.641725
+3,AAPL,HOLD,0.7,strategy_agent,2026-06-26T17:22:21.925379
+4,AAPL,HOLD,0.5,strategy_agent,2026-06-26T17:23:05.235032
+5,AAPL,HOLD,0.5,strategy_agent,2026-06-26T17:26:52.395741
+6,AAPL,HOLD,0.65,strategy_agent,2026-06-26T17:28:18.997003
+7,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:43.056958
+8,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:43.063928
+9,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:43.066468
+10,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:43.068331
+11,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:43.069567
+12,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:43.071337
+13,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:48.852380
+14,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:48.856277
+15,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:48.859022
+16,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:48.860904
+17,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:48.862383
+18,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:48.863848
+19,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:49.503738
+20,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:49.507384
+21,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:49.509920
+22,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:49.512131
+23,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:49.514628
+24,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:49.516565
+25,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:49.755826
+26,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:49.758406
+27,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:49.761864
+28,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:49.763758
+29,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:49.765807
+30,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:49.767549
+31,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:49.970334
+32,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:49.973181
+33,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:49.975420
+34,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:49.977556
+35,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:49.979232
+36,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:49.980730
+37,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:50.160002
+38,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:50.162541
+39,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:50.164654
+40,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:50.166607
+41,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:50.168091
+42,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:50.169504
+43,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:50.324684
+44,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:50.326713
+45,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:50.328697
+46,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:50.330356
+47,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:50.332214
+48,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:50.333610
+49,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:50.485193
+50,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:50.487660
+51,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:50.489565
+52,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:50.491068
+53,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:50.492427
+54,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:50.493642
+55,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:50.668260
+56,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:50.670133
+57,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:50.672166
+58,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:50.674315
+59,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:50.676009
+60,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:50.677660
+61,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:50.881148
+62,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:50.883700
+63,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:50.885508
+64,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:50.886702
+65,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:50.888146
+66,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:50.890435
+67,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:51.040574
+68,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:51.043340
+69,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:51.045034
+70,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:51.046674
+71,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:51.047835
+72,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:51.048612
+73,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:51.225830
+74,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:51.227970
+75,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:51.230077
+76,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:51.232106
+77,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:51.234032
+78,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:51.238983
+79,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:51.377253
+80,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:51.379379
+81,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:51.381125
+82,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:51.382637
+83,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:51.385345
+84,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:51.387616
+85,AAPL,Market Analysis Completed,0.8,market_analyst,2026-06-26T17:32:51.555401
+86,AAPL,Strategy Analysis Completed,0.65,strategy_agent,2026-06-26T17:32:51.558985
+87,AAPL,Risk Analysis Completed,0.7,risk_manager,2026-06-26T17:32:51.569565
+88,AAPL,SELL,0.9,signal_validator,2026-06-26T17:32:51.572814
+89,AAPL,PROCEED_WITH_CAUTION,0.9,regulatory_agent,2026-06-26T17:32:51.574459
+90,AAPL,HOLD,0.75,supervisor,2026-06-26T17:32:51.576734
